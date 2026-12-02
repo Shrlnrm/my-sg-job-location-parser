@@ -1,4 +1,4 @@
-# my-sg-location
+# my-sg-job-location-parser
 
 A small JavaScript library that takes a messy location string from a job post (like `"MYS - Petaling Jaya Plant"` or `"Remote, Australia; Remote, Singapore"`) and tells you if the job is in Malaysia (`MY`), Singapore (`SG`), both, or neither. It also extracts the Malaysian state/city or Singapore region when possible.
 

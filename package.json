@@ -1,7 +1,7 @@
 {
-  "name": "my-sg-location",
+  "name": "my-sg-job-location-parser",
   "version": "1.0.0",
-  "description": "Zero-dependency Malaysia and Singapore location classifier for messy job-posting strings",
+  "description": "Zero-dependency Malaysia and Singapore location parser for messy job-posting strings",
   "type": "module",
   "main": "./src/index.mjs",
   "types": "./src/index.d.ts",
@@ -35,6 +35,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Shrlnrm/my-sg-location.git"
+    "url": "https://github.com/Shrlnrm/my-sg-job-location-parser.git"
   }
 }
