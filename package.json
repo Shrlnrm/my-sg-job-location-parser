@@ -1,0 +1,40 @@
+{
+  "name": "my-sg-location",
+  "version": "1.0.0",
+  "description": "Zero-dependency Malaysia and Singapore location classifier for messy job-posting strings",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "src/",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/location.test.mjs"
+  },
+  "keywords": [
+    "malaysia",
+    "singapore",
+    "location",
+    "parser",
+    "classifier",
+    "jobs",
+    "ats"
+  ],
+  "author": "Shrlnrm",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Shrlnrm/my-sg-location.git"
+  }
+}
