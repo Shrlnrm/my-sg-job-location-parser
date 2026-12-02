@@ -1,24 +1,24 @@
 # my-sg-location
 
-Zero-dependency JavaScript/TypeScript classifier that decides whether a messy job-posting location string belongs to Malaysia (`MY`), Singapore (`SG`), both, or neither, and extracts the Malaysian state/city or Singapore region.
+A small JavaScript library that takes a messy location string from a job post (like `"MYS - Petaling Jaya Plant"` or `"Remote, Australia; Remote, Singapore"`) and tells you if the job is in Malaysia (`MY`), Singapore (`SG`), both, or neither. It also extracts the Malaysian state/city or Singapore region when possible.
 
-## Why it works the way it does
+## Why
 
-Naive keyword matching over ATS location strings produces false positives on global feeds. `Georgetown` exists in Guyana and Washington DC, `Butterworth` is in South Africa, `Subang` and `Sentul` are in Indonesia, `Queenstown` is in New Zealand, `Woodlands` is in Texas, and `Science Park` appears across the UK. Short abbreviations (`KL`, `PJ`, `JB`, `SG`) also collide with ordinary text and studio names.
+Job boards and company career sites write locations in all kinds of inconsistent formats. Simple keyword checks break fast on global job feeds:
 
-This library splits signals into two tiers:
+- `Georgetown` is in Guyana and Washington DC, not just Penang.
+- `Subang` and `Sentul` exist in Indonesia, `Queenstown` is in New Zealand, `Woodlands` is in Texas, and `Science Park` is in the UK.
+- Short names like `KL`, `PJ`, `JB`, and `SG` show up inside random words, company names, or overseas studio names.
+- Sometimes the location field just says `"Remote"` or `"3 Locations"` and the actual country is only in the job title, while other times a London job has `"Singapore"` in the title (`"Singapore Market Analyst"`).
 
-1. Strong signals decide the country on their own: the country name (`Malaysia`, `Singapore`), standalone ISO-2/ISO-3 codes (`MY`, `MYS`, `SG`, `SGP`), a structured country field from the ATS, or an unambiguous MY/SG place name (`Petaling Jaya`, `Bayan Lepas`, `Tampines`, `one-north`).
-2. Weak tokens (`KL`, `PJ`, `JB`, `SG`, `Sentral`, `Nilai`, `George Town`, `Taiping`, `Subang`, `Queenstown`, `Orchard`, `Central Region`) never decide the country alone. They only fill in the state or region once a strong signal has established `MY` or `SG`.
+This library handles those cases by only trusting clear country/place names to decide `MY` or `SG`, and only using short/ambiguous names (`KL`, `PJ`, `Subang`, `Orchard`, etc.) to pick the state or region once the country is already known.
 
-The job `title` is read only when `location` and `extra` carry no concrete place (such as `Remote`, `3 Locations`, or `APAC`), so a London role titled `"Singapore Market Analyst"` is not classified as Singapore.
+## How to use
 
-## Usage
-
-Requires Node.js 20+. Includes TypeScript declarations in `src/index.d.ts`.
+Requires Node.js 20 or newer. No external packages needed. TypeScript types are included.
 
 ```js
-import { classifyLocation } from 'my-sg-location';
+import { classifyLocation } from './src/index.mjs';
 
 classifyLocation({ location: 'Bayan Lepas, Penang, Malaysia' });
 // {
@@ -34,57 +34,34 @@ classifyLocation({ location: 'PJ, Malaysia' });
 //   reason: 'country-name'
 // }
 
-classifyLocation({ location: 'Tampines, Singapore' });
-// {
-//   countries: ['SG'],
-//   byCountry: { SG: { state: 'East', city: 'Singapore' } },
-//   reason: 'country-name,sg-place'
-// }
-
 classifyLocation({ location: 'Sentul, Bogor, Indonesia' });
 // null
 ```
 
-Multi-country postings return both codes when both appear:
+You can also pass `title`, `extra` (other location fields), and `country` (if the job board gave a separate country code):
 
 ```js
-classifyLocation({ location: 'Kuala Lumpur (Malaysia); Singapore' });
-// {
-//   countries: ['MY', 'SG'],
-//   byCountry: {
-//     MY: { state: 'Kuala Lumpur', city: 'Kuala Lumpur' },
-//     SG: { state: null, city: 'Singapore' }
-//   },
-//   reason: 'country-name,country-name,my-place'
-// }
+classifyLocation({
+  location: 'Remote',
+  title: 'Customer Success Manager, Singapore',
+});
+// { countries: ['SG'], byCountry: { SG: { state: null, city: 'Singapore' } }, reason: 'title-country' }
 ```
 
-## API
+### Exports
 
-### `classifyLocation(input)`
+- `classifyLocation({ location, title, extra, country })` returns `{ countries, byCountry, reason }` or `null`.
+- `normaliseCountry(raw)` turns `"Malaysia"` / `"MYS"` into `"MY"` and `"Singapore"` / `"SGP"` into `"SG"`.
+- `MY_STATES` lists all 16 Malaysian states and federal territories.
+- `SG_REGIONS` lists the 5 Singapore regions (`Central`, `East`, `North`, `North-East`, `West`).
 
-| Field | Type | Purpose |
-|---|---|---|
-| `location` | `string` | Primary location string from the ATS or job board |
-| `title` | `string` | Optional job title, read only when `location` and `extra` are generic |
-| `extra` | `string[]` | Optional secondary location strings or URL path segments |
-| `country` | `string` | Optional structured country field (ISO-2, ISO-3, or country name) |
-
-Returns `{ countries, byCountry, reason }` or `null` when the posting is neither `MY` nor `SG`.
-
-### Other exports
-
-- `normaliseCountry(raw)`: converts `"Malaysia"`, `"MY"`, `"MYS"` to `"MY"`, `"Singapore"`, `"SG"`, `"SGP"` to `"SG"`, and trims other values.
-- `MY_STATES`: the 16 Malaysian states and federal territories.
-- `SG_REGIONS`: the 5 Singapore URA planning regions (`Central`, `East`, `North`, `North-East`, `West`).
-
-## Testing
-
-The regression fixture in `test/fixtures/locations.json` contains 124 positive MY/SG strings and 119 negative international/collision strings.
+## Tests
 
 ```bash
 npm test
 ```
+
+The test file (`test/fixtures/locations.json`) checks 124 Malaysia/Singapore strings and 119 non-MY/SG strings.
 
 ## License
 
