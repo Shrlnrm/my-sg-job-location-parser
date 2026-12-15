@@ -124,7 +124,9 @@
     { "l": "Ang Mo Kio", "c": ["SG"] },
     { "l": "THE ALPHA, SCIENCE PARK ROAD, West Singapore", "c": ["SG"] },
     { "l": "SGP - Science Park", "c": ["SG"] },
-    { "l": "Science Park II", "c": ["SG"] }
+    { "l": "Science Park II", "c": ["SG"] },
+    { "l": "Bandar Indahpura, MY, 81000", "c": ["MY"] },
+    { "l": "Gelang Patah, 01, MY, 81550", "c": ["MY"] }
   ],
   "negative": [
     { "l": "Philippines", "c": [] },
@@ -245,6 +247,9 @@
     { "l": "Cheng Du, China", "c": [] },
     { "l": "PJ Studio, London", "c": [] },
     { "l": "Kent Science Park, Sittingbourne, Kent", "c": [] },
-    { "l": "Cambridge Science Park, Cambridge", "c": [] }
+    { "l": "Cambridge Science Park, Cambridge", "c": [] },
+    { "l": "Ballina, MY, IE, F26 F3X5", "c": [] },
+    { "l": "St. Gallen, SG, CH", "c": [] },
+    { "l": "Segovia, SG, ES, 40140", "c": [] }
   ]
 }

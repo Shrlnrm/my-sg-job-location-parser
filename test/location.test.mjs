@@ -40,6 +40,31 @@ test('weak tokens pick the state or region once the country is known', () => {
   assert.equal(classifyLocation({ location: 'Tampines, Singapore' }).byCountry.SG.state, 'East');
 });
 
+test('per-segment state/city extraction never leaks foreign cities or wrong states', () => {
+  assert.deepEqual(
+    classifyLocation({ location: 'Shanghai, Shanghai, China; Bayan Lepas, Pulau Pinang, Malaysia' }).byCountry.MY,
+    { state: 'Penang', city: 'Bayan Lepas' }
+  );
+  assert.deepEqual(
+    classifyLocation({ location: 'Metro Manila, PH', extra: ['Penang, Malaysia'], country: 'MY' }).byCountry.MY,
+    { state: 'Penang', city: null }
+  );
+  assert.deepEqual(
+    classifyLocation({ location: 'Thailand (Bangkok)', extra: ['Malaysia (Selangor)'], country: 'TH' }).byCountry.MY,
+    { state: 'Selangor', city: null }
+  );
+  assert.deepEqual(
+    classifyLocation({ location: 'Sarawak, Malaysia', extra: ['Sabah, Malaysia'] }).byCountry.MY,
+    { state: 'Sarawak', city: null }
+  );
+});
+
+test('ISO subdivision codes followed by foreign country codes are rejected', () => {
+  assert.equal(classifyLocation({ location: 'Ballina, MY, IE, F26 F3X5' }), null);
+  assert.equal(classifyLocation({ location: 'St. Gallen, SG, CH' }), null);
+  assert.equal(classifyLocation({ location: 'Segovia, SG, ES, 40140' }), null);
+});
+
 test('exports state/region lists and country normaliser', () => {
   assert.equal(MY_STATES.length, 16);
   assert.equal(SG_REGIONS.length, 5);

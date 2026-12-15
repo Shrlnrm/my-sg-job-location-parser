@@ -61,7 +61,7 @@ classifyLocation({
 npm test
 ```
 
-The test file (`test/fixtures/locations.json`) checks 124 Malaysia/Singapore strings and 119 non-MY/SG strings.
+The test file (`test/fixtures/locations.json`) checks 126 Malaysia/Singapore strings and 122 non-MY/SG strings.
 
 ## License
 
