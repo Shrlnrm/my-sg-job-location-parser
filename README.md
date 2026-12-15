@@ -1,5 +1,12 @@
 # my-sg-job-location-parser
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](./LICENSE)
+[![CI](https://github.com/Shrlnrm/my-sg-job-location-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/Shrlnrm/my-sg-job-location-parser/actions/workflows/ci.yml)
+![JavaScript ESM](https://img.shields.io/badge/JavaScript-ESM-F7DF1E?logo=javascript&logoColor=black)
+![TypeScript Types](https://img.shields.io/badge/TypeScript-Types-3178C6?logo=typescript&logoColor=white)
+[![Node >=20](https://img.shields.io/badge/Node-%E2%89%A520-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen)
+
 A small JavaScript library that takes a messy location string from a job post (like `"MYS - Petaling Jaya Plant"` or `"Remote, Australia; Remote, Singapore"`) and tells you if the job is in Malaysia (`MY`), Singapore (`SG`), both, or neither. It also extracts the Malaysian state/city or Singapore region when possible.
 
 ## Why
