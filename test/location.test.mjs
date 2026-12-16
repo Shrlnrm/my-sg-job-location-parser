@@ -127,6 +127,15 @@ test('compound precedence, title layer, ISO codes, postcodes, and landmarks', ()
   assert.deepEqual(job.places.MY, { state: 'Johor', city: 'Kluang' });
 });
 
+test('building IDs do not trigger false MY postcodes; MY-XX ISO codes and commercial towers resolve cleanly', () => {
+  assert.deepEqual(classifyLocation({ location: '33153-Integra Tower, Kuala Lumpur, MY-14', country: 'MY' }).byCountry.MY, { state: 'Kuala Lumpur', city: 'Kuala Lumpur' });
+  assert.equal(classifyLocation({ location: '33153-Example Building', country: 'MY' }).byCountry.MY.state, null);
+  assert.deepEqual(classifyLocation({ location: 'Persada PLUS, Malaysia', country: 'MY' }).byCountry.MY, { state: 'Selangor', city: 'Petaling Jaya' });
+  assert.deepEqual(classifyLocation({ location: 'SG-Singapore Science Park II', country: 'SG' }).byCountry.SG, { state: 'Central', city: 'Singapore', area: 'Queenstown' });
+  assert.deepEqual(classifyLocation({ location: 'One Marina Boulevard, Singapore', country: 'SG' }).byCountry.SG, { state: 'Central', city: 'Singapore', area: 'Downtown Core' });
+  assert.deepEqual(classifyLocation({ location: '58 Chestnut Drive, Singapore', country: 'SG' }).byCountry.SG, { state: 'West', city: 'Singapore', area: 'Bukit Panjang' });
+});
+
 test('exports state/region lists and country normaliser', () => {
   assert.equal(MY_STATES.length, 16);
   assert.equal(SG_REGIONS.length, 5);

@@ -116,8 +116,8 @@ const MY_WEAK = [
  * ONLY evaluated once country MY is established (never decides country alone).
  */
 const MY_LANDMARKS = [
-  [/\bhong leong tower\b|\bmenara ocbc\b|\bwisma lee rubber\b|\bmenara ge2\b|\bmenara great eastern\b|\ball asia broadcast centre\b|\bthe gardens (?:north|south) tower\b|\bthe intermark\b|\bwisma capital a\b|\bbangunan risda\b|\bwisma star travel\b|\bjalan raja abdullah\b|\bavenue k\b|\bsuria klcc\b|\b118 mall\b|\bmerdeka 118\b|\blot 10\b|\balpha angle\b|\baeon au2\b|\bplaza crystalville\b|\bkl festival city\b|\bkipmall setapak\b|\bwisma hb\b|\bpavilion (?:kl|kuala lumpur|bukit jalil|damansara)\b|\bmytown\b|\bnu sentral\b|\bkl eco city\b|\btrx\b|\btun razak exchange\b|\bbangsar south\b/i, 'Kuala Lumpur', 'Kuala Lumpur', null],
-  [/\bkelana centre point\b|\bjalan othman\b|\b1 utama\b|\bsunway pyramid\b|\bparadigm mall\b/i, 'Selangor', 'Petaling Jaya', null],
+  [/\bhong leong tower\b|\bmenara ocbc\b|\bwisma lee rubber\b|\bmenara ge2\b|\bmenara great eastern\b|\ball asia broadcast centre\b|\bthe gardens (?:north|south) tower\b|\bthe intermark\b|\bintegra tower\b|\bmenara uem\b|\bmenara hap seng\b|\bmenara prestige\b|\bq sentral\b|\bkl trillion\b|\bmenara technip\b|\bmenara generali\b|\bwisma sdb\b|\bwisma selangor dredging\b|\bwisma capital a\b|\bbangunan risda\b|\bwisma star travel\b|\bjalan raja abdullah\b|\bavenue k\b|\bsuria klcc\b|\b118 mall\b|\bmerdeka 118\b|\blot 10\b|\balpha angle\b|\baeon au2\b|\bplaza crystalville\b|\bkl festival city\b|\bkipmall setapak\b|\bwisma hb\b|\bpavilion (?:kl|kuala lumpur|bukit jalil|damansara)\b|\bmytown\b|\bnu sentral\b|\bkl eco city\b|\btrx\b|\btun razak exchange\b|\bbangsar south\b/i, 'Kuala Lumpur', 'Kuala Lumpur', null],
+  [/\bkelana centre point\b|\bjalan othman\b|\b1 utama\b|\bsunway pyramid\b|\bparadigm mall\b|\bpersada plus\b|\bmenara dana 13\b|\bioi mall damansara\b|\btropicana indah\b/i, 'Selangor', 'Petaling Jaya', null],
   [/\bjalan kolam ayer lama\b|\bampang point\b/i, 'Selangor', 'Ampang', null],
   [/\bsetia city mall\b|\bsetia city\b/i, 'Selangor', 'Shah Alam', null],
   [/\bioi mall\b|\bpuchong\b/i, 'Selangor', 'Puchong', null],
@@ -159,7 +159,9 @@ const ISO_3166_2_MY = {
 };
 
 function myStateFromIsoCode(text) {
-  const m = /(?:^|[,;|]\s*)(0[1-9]|1[0-6])\s*(?:[,;|]\s*)?(?:MY|MYS)\b/.exec(String(text || ''));
+  const s = String(text || '');
+  const m = /(?:^|[,;|]\s*)(0[1-9]|1[0-6])\s*(?:[,;|]\s*)?(?:MY|MYS)\b/.exec(s)
+    || /(?:^|[,;|\s])(?:MY|MYS)[-\s](0[1-9]|1[0-6])(?=\s*(?:$|[,;|]))/i.exec(s);
   return m ? ISO_3166_2_MY[m[1]] || null : null;
 }
 
@@ -195,7 +197,7 @@ const SG_PLACES = [
   [/\bmarina bay\b|\braffles place\b|\btanjong pagar\b|\bshenton way\b|\bdowntown core\b|\bsuntec\b|\bbugis\b|\bcity hall\b|\bclarke qu[ae]y\b|\brobinson road\b|\bcecil street\b|\bnovena\b|\btoa payoh\b|\bbukit merah\b|\bharbou?rfront\b|\btelok blangah\b|\bpasir panjang\b|\bkallang\b|\bmapletree business city\b|\bbishan\b|\bbukit timah\b|\btiong bahru\b|\bbeach road\b/, 'Central'],
   // "Science Park" only when no word comes right before it: "Kent Science Park" and "Cambridge
   // Science Park" are UK; "THE ALPHA, SCIENCE PARK ROAD", "SGP - Science Park" are ours.
-  [/\bone[- ]north\b|\bbuona vista\b|\bjurong\b|\btuas\b|\bclementi\b|(?<![a-z] )\bscience park\b|\bkent ridge\b|\bboon lay\b|\bpioneer\b(?=.*singapore)|\bbukit batok\b|\bchoa chu kang\b|\bbukit panjang\b|\bfusionopolis\b|\bbiopolis\b|\btoh guan\b/, 'West'],
+  [/\bone[- ]north\b|\bbuona vista\b|\bjurong\b|\btuas\b|\bclementi\b|(?:\bsingapore\s+science\s+park\b|(?<![a-z] )\bscience\s+park\b)|\bkent ridge\b|\bboon lay\b|\bpioneer\b(?=.*singapore)|\bbukit batok\b|\bchoa chu kang\b|\bbukit panjang\b|\bfusionopolis\b|\bbiopolis\b|\btoh guan\b/, 'West'],
   [/\bchangi\b|\bonechangi\b|\bsingapore expo\b|\btampines\b|\bbedok\b|\bpasir ris\b|\bpaya lebar\b|\beunos\b|\bsimei\b|\bloyang\b|\bubi\b|\bkaki bukit\b|\btai seng\b/, 'East'],
   [/\bwoodlands\b(?!,?\s*(?:ca|tx|texas|california|wa))|\byishun\b|\bsembawang\b|\bseletar\b|\bmandai\b|\bkranji\b/, 'North'],
   [/\bang mo kio\b|\bsengkang\b|\bpunggol\b|\bhougang\b|\bserangoon\b/, 'North-East'],
@@ -216,7 +218,7 @@ const SG_AREA_PLACES = [
   [/\bkallang\b|\bbendemeer\b|\bboon keng\b|\blavender\b|\bbugis\b/, 'Central', 'Kallang'],
   [/\brochor\b|\bfarrer park\b|\bjalan besar\b/, 'Central', 'Rochor'],
   [/\bgeylang\b|\baljunied\b|\bmacpherson\b|\beunos\b/, 'Central', 'Geylang'],
-  [/\bqueenstown\b|\bcommonwealth\b|\balexandra\b|\bdover\b|\bone[- ]north\b|\bbuona vista\b|\bbouna vista\b|(?<![a-z] )\bscience park\b|\bkent ridge\b|\bfusionopolis\b|\bbiopolis\b|\bpasir panjang\b/, 'Central', 'Queenstown'],
+  [/\bqueenstown\b|\bcommonwealth\b|\balexandra\b|\bdover\b|\bone[- ]north\b|\bbuona vista\b|\bbouna vista\b|(?:\bsingapore\s+science\s+park\b|(?<![a-z] )\bscience\s+park\b)|\bkent ridge\b|\bfusionopolis\b|\bbiopolis\b|\bpasir panjang\b/, 'Central', 'Queenstown'],
   [/\bjurong east\b|\btoh guan\b|\bjurong island\b|\bjurong pier\b/, 'West', 'Jurong East'],
   [/\bjurong west\b|\bjoo koon\b/, 'West', 'Jurong West'],
   [/\bjurong\b/, 'West', null],
@@ -254,17 +256,19 @@ const SG_LANDMARKS = [
   [/\bntu(?: main campus)?\b|\bnanyang technological university\b/i, 'West', 'Western Water Catchment', 'NTU Main Campus'],
   [/\bfab\s*10[a-z/]*\b/i, 'North', 'Woodlands', 'Fab 10'],
   [/\bmsb\b/i, 'Central', 'Kallang', null],
-  [/\b3\s*c?h?urch\s*st(?:reet)?\b|\bchurch\s+st(?:reet)?\b|\bmas\s+building\b|\bmbfc\b|\basia square\b|\bcapital tower\b|\bcapitaspring\b|\bcapitagreen\b|\bone raffles (?:quay|place)\b|\brepublic plaza\b|\buob plaza\b|\bocbc centre\b|\braffles city\b|\bfunan\b|\bbugis junction\b|\bsmu\b|\bsingapore management university\b|\braffles hospital\b/i, 'Central', 'Downtown Core', null],
+  [/\b3\s*c?h?urch\s*st(?:reet)?\b|\bchurch\s+st(?:reet)?\b|\bmas\s+building\b|\bmbfc\b|\basia square\b|\bcapital tower\b|\bcapitaspring\b|\bcapitagreen\b|\bone raffles (?:quay|place)\b|\brepublic plaza\b|\buob plaza\b|\bocbc centre\b|\braffles city\b|\bfunan\b|\bbugis junction\b|\bsmu\b|\bsingapore management university\b|\braffles hospital\b|\bone marina boulevard\b|\bmarina one\b|\bone temasek avenue\b|\bcentennial tower\b|\bguoco midtown\b|\bodeon 331\b|\bge centre\b|\bmanulife tower\b|\bmarket street\b/i, 'Central', 'Downtown Core', null],
   [/\bsingapore general hospital\b|\bsgh\b/i, 'Central', 'Outram', 'Singapore General Hospital'],
   [/\bkk women\b|\bkkh\b/i, 'Central', 'Kallang', 'KKH'],
   [/\bchangi general hospital\b|\bcgh\b|\bsutd\b/i, 'East', 'Tampines', null],
   [/\btan tock seng\b|\bttsh\b/i, 'Central', 'Novena', 'Tan Tock Seng Hospital'],
+  [/\bunited square\b/i, 'Central', 'Novena', null],
   [/\bnational university of singapore\b|\bnational university hospital\b|\bstar vista\b/i, 'Central', 'Queenstown', null],
   [/\bsengkang general hospital\b|\bskh\b/i, 'North-East', 'Sengkang', 'Sengkang General Hospital'],
   [/\bkhoo teck puat\b|\bktph\b|\bnorthpoint\b/i, 'North', 'Yishun', null],
   [/\bng teng fong\b|\bntfgh\b|\bjem\b|\bwestgate\b/i, 'West', 'Jurong East', null],
+  [/\bchestnut drive\b/i, 'West', 'Bukit Panjang', null],
   [/\bwoodlands health\b|\bcauseway point\b/i, 'North', 'Woodlands', null],
-  [/\bmount elizabeth\b|\bgleneagles\b|\bion orchard\b|\bngee ann city\b/i, 'Central', 'Orchard', null],
+  [/\bmount elizabeth\b|\bgleneagles\b|\bion orchard\b|\bngee ann city\b|\bliat towers\b|\bscotts road\b/i, 'Central', 'Orchard', null],
   [/\bvivocity\b|\bresorts world sentosa\b|\bsentosa\b/i, 'Central', 'Bukit Merah', null],
   [/\bpaya lebar quarter\b|\bplq\b/i, 'East', 'Paya Lebar', 'Paya Lebar Quarter'],
   [/\bjewel changi\b|\bchangi airport\b/i, 'East', 'Changi', null],
@@ -498,7 +502,7 @@ export function classifyLocation({ location = '', title = '', extra = [], countr
           const isoState = myStateFromIsoCode(placeText);
           if (isoState) state = isoState;
           else {
-            const pc = /\b(\d{5})\b/.exec(placeText);
+            const pc = /(?<![A-Za-z0-9-])((?:0[1-9]|[1-9]\d)\d{3})(?![A-Za-z0-9]|-\s*[A-Za-z])/.exec(placeText);
             if (pc) state = myStateFromPostcode(pc[1]);
           }
         }
