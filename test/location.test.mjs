@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { classifyLocation, extractDescLocation, normaliseCountry, MY_STATES, SG_REGIONS } from '../src/index.mjs';
+import {
+  classifyLocation,
+  extractDescLocation,
+  extractTitleLocation,
+  reconcileLocation,
+  normaliseCountry,
+  MY_STATES,
+  SG_REGIONS,
+} from '../src/index.mjs';
 
 const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/locations.json', import.meta.url), 'utf8'));
 
@@ -90,6 +98,33 @@ test('extractDescLocation recovers canonical office places and rejects foreign/t
 
   const sgChangi = extractDescLocation('• Working Location: East – Changi North', 'SG');
   assert.deepEqual(sgChangi.primary, { state: 'East', city: 'Singapore', area: 'Changi' });
+
+  const hotel = extractDescLocation('Grand City Hotel, Kuala Lumpur\nAs Reservation Agent you will manage bookings.', 'MY');
+  assert.deepEqual(hotel.primary, { state: 'Kuala Lumpur', city: 'Kuala Lumpur', area: null });
+
+  const mrt = extractDescLocation('5 mins walk from Raffles Place MRT\nCompetitive salary.', 'SG');
+  assert.deepEqual(mrt.primary, { state: 'Central', city: 'Singapore', area: 'Downtown Core' });
+});
+
+test('compound precedence, title layer, ISO codes, postcodes, and landmarks', () => {
+  assert.deepEqual(extractTitleLocation('PHARMACIST SUNWAY VELOCITY', 'MY').primary, { state: 'Kuala Lumpur', city: 'Kuala Lumpur', area: null });
+  assert.deepEqual(extractTitleLocation('CUSTOMER ASSISTANT 486 JALAN HAJI MANAN', 'MY').primary, { state: 'Johor', city: 'Kluang', area: null });
+  assert.deepEqual(extractTitleLocation('HR Executive @Jurong East', 'SG').primary, { state: 'West', city: 'Singapore', area: 'Jurong East' });
+  assert.equal(extractTitleLocation('Pioneer Software Engineer', 'SG').primary, null);
+
+  assert.equal(classifyLocation({ location: 'Remote, 14, MY', country: 'MY' }).byCountry.MY.state, 'Kuala Lumpur');
+  assert.deepEqual(classifyLocation({ location: 'Singapore 049483', country: 'SG' }).byCountry.SG, { state: 'Central', city: 'Singapore', area: 'Downtown Core' });
+  assert.equal(classifyLocation({ location: 'Remote - Lithuania; Remote - North Macedonia; Remote - Singapore', country: 'SG' }).byCountry.SG.state, null);
+
+  const job = {
+    countries: ['MY'],
+    country: 'MY',
+    title: 'PART TIME CUSTOMER ASSISTANT 486 JALAN HAJI MANAN',
+    location: 'Malaysia',
+    places: { MY: { state: null, city: null } },
+  };
+  assert.equal(reconcileLocation(job), true);
+  assert.deepEqual(job.places.MY, { state: 'Johor', city: 'Kluang' });
 });
 
 test('exports state/region lists and country normaliser', () => {
