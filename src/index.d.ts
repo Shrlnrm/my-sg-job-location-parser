@@ -12,6 +12,15 @@ export interface CountryPlace {
   city: string | null;
 }
 
+export interface DescPlace extends CountryPlace {
+  area: string | null;
+}
+
+export interface DescLocationResult {
+  primary: DescPlace | null;
+  places: string[];
+}
+
 export interface LocationClassification {
   countries: CountryCode[];
   byCountry: Partial<Record<CountryCode, CountryPlace>>;
@@ -22,4 +31,6 @@ export declare const MY_STATES: readonly string[];
 export declare const SG_REGIONS: readonly string[];
 
 export declare function classifyLocation(input?: LocationInput): LocationClassification | null;
+export declare function extractDescLocation(description: string, cc?: CountryCode): DescLocationResult;
+export declare function enrichJobPlaceFromDesc(job: Record<string, any>): boolean;
 export declare function normaliseCountry(raw: unknown): string;

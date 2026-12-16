@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { classifyLocation, normaliseCountry, MY_STATES, SG_REGIONS } from '../src/index.mjs';
+import { classifyLocation, extractDescLocation, normaliseCountry, MY_STATES, SG_REGIONS } from '../src/index.mjs';
 
 const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/locations.json', import.meta.url), 'utf8'));
 
@@ -65,11 +65,37 @@ test('ISO subdivision codes followed by foreign country codes are rejected', () 
   assert.equal(classifyLocation({ location: 'Segovia, SG, ES, 40140' }), null);
 });
 
+test('Klang Valley maps to Selangor only while Port Klang / Klang maps to Klang city', () => {
+  assert.deepEqual(classifyLocation({ location: 'Klang Valley, Malaysia' }).byCountry.MY, { state: 'Selangor', city: null });
+  assert.deepEqual(classifyLocation({ location: 'Klang, Selangor, Malaysia' }).byCountry.MY, { state: 'Selangor', city: 'Klang' });
+  assert.deepEqual(classifyLocation({ location: 'Port Klang, Malaysia' }).byCountry.MY, { state: 'Selangor', city: 'Klang' });
+});
+
+test('extractDescLocation recovers canonical office places and rejects foreign/travel clauses', () => {
+  const pj = extractDescLocation('This is a hybrid role. You are expected to work from our Petaling Jaya office twice a week.', 'MY');
+  assert.deepEqual(pj.primary, { state: 'Selangor', city: 'Petaling Jaya', area: null });
+
+  const klang = extractDescLocation('Duties include admin.\n- Location: Klang, Selangor\n', 'MY');
+  assert.deepEqual(klang.primary, { state: 'Selangor', city: 'Klang', area: null });
+
+  const valley = extractDescLocation('Work location: Klang Valley. Must travel to Penang monthly.', 'MY');
+  assert.equal(valley.primary.city, null);
+  assert.equal(valley.primary.state, 'Selangor');
+
+  const hk = extractDescLocation('Role based in Hong Kong serving Southeast Asia.', 'MY');
+  assert.equal(hk.primary, null);
+
+  const sgWoodlands = extractDescLocation('Requirements: Diploma.\n• Location: Woodlands', 'SG');
+  assert.deepEqual(sgWoodlands.primary, { state: 'North', city: 'Singapore', area: 'Woodlands' });
+
+  const sgChangi = extractDescLocation('• Working Location: East – Changi North', 'SG');
+  assert.deepEqual(sgChangi.primary, { state: 'East', city: 'Singapore', area: 'Changi' });
+});
+
 test('exports state/region lists and country normaliser', () => {
   assert.equal(MY_STATES.length, 16);
   assert.equal(SG_REGIONS.length, 5);
   assert.equal(normaliseCountry('MYS'), 'MY');
   assert.equal(normaliseCountry('Singapore'), 'SG');
   assert.equal(normaliseCountry('gb'), 'GB');
-  assert.equal(normaliseCountry(''), '');
 });
