@@ -192,14 +192,14 @@ function myStateFromPostcode(codeStr) {
 
 export const SG_REGIONS = ['Central', 'East', 'North', 'North-East', 'West'];
 
-/** [pattern, region]. STRONG: these names are Singapore's. */
+/** [pattern, region]. STRONG: these names are Singapore's.
+ * "City Hall", "Science Park", "Beach Road", "Harbourfront", "Woodlands" and the like are not here: Texas, New
+ * Haven, Hsinchu and Toronto have them too, so they place an ad only once Singapore is known (SG_AREA_PLACES). */
 const SG_PLACES = [
-  [/\bmarina bay\b|\braffles place\b|\btanjong pagar\b|\bshenton way\b|\bdowntown core\b|\bsuntec\b|\bbugis\b|\bcity hall\b|\bclarke qu[ae]y\b|\brobinson road\b|\bcecil street\b|\bnovena\b|\btoa payoh\b|\bbukit merah\b|\bharbou?rfront\b|\btelok blangah\b|\bpasir panjang\b|\bkallang\b|\bmapletree business city\b|\bbishan\b|\bbukit timah\b|\btiong bahru\b|\bbeach road\b/, 'Central'],
-  // "Science Park" only when no word comes right before it: "Kent Science Park" and "Cambridge
-  // Science Park" are UK; "THE ALPHA, SCIENCE PARK ROAD", "SGP - Science Park" are ours.
-  [/\bone[- ]north\b|\bbuona vista\b|\bjurong\b|\btuas\b|\bclementi\b|(?:\bsingapore\s+science\s+park\b|(?<![a-z] )\bscience\s+park\b)|\bkent ridge\b|\bboon lay\b|\bpioneer\b(?=.*singapore)|\bbukit batok\b|\bchoa chu kang\b|\bbukit panjang\b|\bfusionopolis\b|\bbiopolis\b|\btoh guan\b/, 'West'],
+  [/\bmarina bay\b|\braffles place\b|\btanjong pagar\b|\bshenton way\b|\bdowntown core\b|\bsuntec\b|\bbugis\b|\bclarke qu[ae]y\b|\bnovena\b|\btoa payoh\b|\bbukit merah\b|\btelok blangah\b|\bpasir panjang\b|\bkallang\b|\bmapletree business city\b|\bbishan\b|\bbukit timah\b|\btiong bahru\b/, 'Central'],
+  [/\bone[- ]north\b|(?<![a-z] )\bscience park i{1,3}\b|\bbuona vista\b|\bjurong\b|\btuas\b|\bclementi\b|\bkent ridge\b|\bboon lay\b|\bpioneer\b(?=.*singapore)|\bbukit batok\b|\bchoa chu kang\b|\bbukit panjang\b|\bfusionopolis\b|\bbiopolis\b|\btoh guan\b/, 'West'],
   [/\bchangi\b|\bonechangi\b|\bsingapore expo\b|\btampines\b|\bbedok\b|\bpasir ris\b|\bpaya lebar\b|\beunos\b|\bsimei\b|\bloyang\b|\bubi\b|\bkaki bukit\b|\btai seng\b/, 'East'],
-  [/\bwoodlands\b(?!,?\s*(?:ca|tx|texas|california|wa))|\byishun\b|\bsembawang\b|\bseletar\b|\bmandai\b|\bkranji\b/, 'North'],
+  [/\bwoodlands (?:(?:ave(?:nue)?|dr(?:ive)?|st(?:reet)?|industrial park|sector) [a-z]?\d|checkpoint\b)|\byishun\b|\bsembawang\b|\bseletar\b|\bmandai\b|\bkranji\b/, 'North'],
   [/\bang mo kio\b|\bsengkang\b|\bpunggol\b|\bhougang\b|\bserangoon\b/, 'North-East'],
 ];
 
@@ -362,6 +362,15 @@ const MY_STATE_WORDS = /^(?:johor|kedah|kelantan|kuala lumpur|labuan|melaka|mala
 const GENERIC_PART = /^(?:remote|hybrid|on-?site|in-?office|home[- ]?(?:office|working)|wfh|anywhere|global|worldwide|apac|sea|asia(?:[- ]pacific)?|multiple locations?|various locations?|flexible|hq|city area|klang valley)$/i;
 const FAKE_CITY_RE = /\b(?:tower|menara|wisma|bangunan|building|plaza|mall|hub|cent(?:re|er)|campus|fab|office|branch|hospital|hotel|resort|outlet|store|point|square|avenue|exchange|city area|region|district|singapore)\b|^[A-Z]{2,4}-/i;
 
+/** "SGP-Robinson Road", "MYS Kuala Lumpur": the ISO-3 code in front of a place. */
+const ISO_PREFIX = { [MY]: /^MYS[\s-]+[A-Za-z0-9]/, [SG]: /^SGP[\s-]+[A-Za-z0-9]/ };
+
+/** Names both countries have (Tanah Merah is in Kelantan and in Singapore, Penang Road is in Orchard). */
+const SHARED_NAMES = {
+  [MY]: /\btanah merah\b|\b(?:bukit )?gombak\b|\b(?:penang|malacca|kelantan|perak|pahang|kedah|perlis|selangor|johore?|ipoh|klang|muar) (?:road|rd|lane|street|st|court|centre)\b/g,
+  [SG]: /\bkaki bukit\b|\bpasir panjang\b|\bbukit merah\b/g,
+};
+
 function firstPlace(table, text) {
   for (const [re, region, city] of table) if (re.test(text)) return { region, city: city ?? null };
   return null;
@@ -371,11 +380,19 @@ function hasIsoToken(cc, text) {
   const placeTable = cc === MY ? MY_PLACES : SG_PLACES;
   for (const seg of String(text || '').split(/[;|]/)) {
     const s = seg.trim();
-    if (!s || !ISO_TOKEN[cc].test(s)) continue;
+    if (!s || !(ISO_TOKEN[cc].test(s) || ISO_PREFIX[cc].test(s))) continue;
     if (OTHER_COUNTRY.test(s) && !COUNTRY_WORD[cc].test(s) && !firstPlace(placeTable, s.toLowerCase())) continue;
     return true;
   }
   return false;
+}
+
+/** The first strong place of `cc` in `text`. A shared name is the other country's when only that one is named. */
+function strongPlace(cc, text, structured) {
+  const other = cc === MY ? SG : MY;
+  const named = (c) => structured === c || COUNTRY_WORD[c].test(text) || hasIsoToken(c, text);
+  const lower = text.toLowerCase();
+  return firstPlace(cc === MY ? MY_PLACES : SG_PLACES, named(other) && !named(cc) ? lower.replace(SHARED_NAMES[cc], ' ') : lower);
 }
 
 function cityFromText(segment, state) {
@@ -424,9 +441,9 @@ export function classifyLocation({ location = '', title = '', extra = [], countr
     if (COUNTRY_WORD[cc].test(placeText)) add(cc, 'country-name');
     else if (hasIsoToken(cc, loc)) add(cc, 'iso-token');
   }
-  const myPlace = firstPlace(MY_PLACES, lower);
+  const myPlace = strongPlace(MY, placeText, structured);
   if (myPlace) add(MY, 'my-place', myPlace.region, myPlace.city);
-  const sgPlace = firstPlace(SG_PLACES, lower);
+  const sgPlace = strongPlace(SG, placeText, structured);
   if (sgPlace) add(SG, 'sg-place', sgPlace.region, null);
 
   // 3. Title, only when the place text says nothing usable.
@@ -467,7 +484,7 @@ export function classifyLocation({ location = '', title = '', extra = [], countr
       let matchedSeg = null;
       for (const seg of allSegments) {
         const segLower = seg.toLowerCase();
-        const p = firstPlace(MY_PLACES, segLower);
+        const p = strongPlace(MY, seg, structured);
         if (p && (!OTHER_COUNTRY.test(seg) || COUNTRY_WORD[MY].test(seg) || /kuala lumpur|petaling jaya|penang|johor|selangor|cyberjaya/i.test(seg))) {
           state = p.region;
           city = p.city;

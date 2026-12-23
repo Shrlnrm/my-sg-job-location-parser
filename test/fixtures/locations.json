@@ -126,7 +126,14 @@
     { "l": "SGP - Science Park", "c": ["SG"] },
     { "l": "Science Park II", "c": ["SG"] },
     { "l": "Bandar Indahpura, MY, 81000", "c": ["MY"] },
-    { "l": "Gelang Patah, 01, MY, 81550", "c": ["MY"] }
+    { "l": "Gelang Patah, 01, MY, 81550", "c": ["MY"] },
+    { "l": "SGP-Robinson Road SO", "c": ["SG"] },
+    { "l": "Science Park, SG", "c": ["SG"] },
+    { "l": "Woodlands, Singapore", "c": ["SG"] },
+    { "l": "Changi, Tanah Merah, Singapore", "c": ["SG"] },
+    { "l": "02200 Kaki Bukit, Perlis, Malaysia", "c": ["MY"] },
+    { "l": "Pasir Panjang, Negeri Sembilan, Malaysia; Pasir Panjang; Negeri Sembilan", "c": ["MY"] },
+    { "l": "SG-Singapore Science Park II; MY-Selangor", "c": ["MY", "SG"] }
   ],
   "negative": [
     { "l": "Philippines", "c": [] },
@@ -250,6 +257,19 @@
     { "l": "Cambridge Science Park, Cambridge", "c": [] },
     { "l": "Ballina, MY, IE, F26 F3X5", "c": [] },
     { "l": "St. Gallen, SG, CH", "c": [] },
-    { "l": "Segovia, SG, ES, 40140", "c": [] }
+    { "l": "Segovia, SG, ES, 40140", "c": [] },
+    { "l": "Science Park Bldg 25", "c": [] },
+    { "l": "City Hall", "c": [] },
+    { "l": "City Hall - Second Floor", "c": [] },
+    { "l": "City Hall - Municipal Building", "c": [] },
+    { "l": "General Hospital - The Woodlands; TX-THE WOODLANDS", "c": [] },
+    { "l": "The Woodlands, Houston, TX", "c": [] },
+    { "l": "Harbor Hotel Houston/The Woodlands; US-TX-The Woodlands Spring", "c": [] },
+    { "l": "US-TX-Woodlands", "c": [] },
+    { "l": "TX-The Woodlands", "c": [] },
+    { "l": "TX - Spring, 1201 Lake Woodlands Dr", "c": [] },
+    { "l": "The Woodlands Park; Woodlands Park", "c": [] },
+    { "l": "Science Park, Hsinchu", "c": [] },
+    { "l": "Woodlands, Kent", "c": [] }
   ]
 }

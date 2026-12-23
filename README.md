@@ -65,7 +65,7 @@ extractDescLocation('Hybrid role. Work from our Petaling Jaya office twice a wee
 npm test
 ```
 
-The test suite checks 126 Malaysia/Singapore strings, 122 non-MY/SG strings, `Klang Valley` vs `Klang`, compound precedence, title extraction, ISO/postcode parsing, and description office extraction rules.
+The test suite checks 133 Malaysia/Singapore strings, 135 non-MY/SG strings, `Klang Valley` vs `Klang`, compound precedence, title extraction, ISO/postcode parsing, and description office extraction rules.
 
 ## License
 

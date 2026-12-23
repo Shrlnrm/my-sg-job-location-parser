@@ -41,6 +41,30 @@ test('weak tokens alone never decide', () => {
   }
 });
 
+test('common global place names need Singapore named somewhere', () => {
+  for (const l of ['Science Park', 'City Hall', 'Beach Road', 'Woodlands', 'The Woodlands', 'Harbourfront Centre', 'Cecil Street', 'Robinson Road']) {
+    assert.equal(classifyLocation({ location: l }), null, l);
+    const known = classifyLocation({ location: `${l}, Singapore` });
+    assert.deepEqual(known.countries, ['SG'], l);
+    assert.ok(known.byCountry.SG.state, `${l} still gives the region once Singapore is known`);
+    assert.deepEqual(classifyLocation({ location: l, country: 'SG' }).byCountry, known.byCountry, l);
+  }
+  for (const l of ['11 Woodlands Avenue 9', 'Woodlands Industrial Park E5', 'Woodlands Sector 1', 'Woodlands Checkpoint', 'Science Park II']) assert.deepEqual(classifyLocation({ location: l })?.countries, ['SG'], l);
+});
+
+test('a place both countries share belongs to the one the ad names', () => {
+  const at = (location, country = '') => classifyLocation({ location, country })?.countries.sort().join('+') || 'none';
+  assert.equal(at('Penang Road, Singapore'), 'SG');
+  assert.equal(at('Tanah Merah Coast Road', 'SG'), 'SG');
+  assert.equal(at('Bukit Gombak, Singapore'), 'SG');
+  assert.equal(at('Tanah Merah, Kelantan, Malaysia'), 'MY');
+  assert.equal(at('Bukit Merah, Perak, Malaysia'), 'MY');
+  assert.equal(at('Kaki Bukit', 'MY'), 'MY');
+  assert.equal(at('Kaki Bukit'), 'SG', 'nothing named: the Singapore one, as before');
+  assert.equal(at('Penang; Singapore'), 'MY+SG', 'a real list of two places');
+  assert.equal(at('Tanah Merah, Singapore; Kuala Lumpur, Malaysia'), 'MY+SG');
+});
+
 test('weak tokens pick the state or region once the country is known', () => {
   assert.equal(classifyLocation({ location: 'PJ, Malaysia' }).byCountry.MY.state, 'Selangor');
   assert.equal(classifyLocation({ location: 'Remote', country: 'MY' }).byCountry.MY.state, null);
